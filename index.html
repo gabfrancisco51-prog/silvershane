@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Med-Surg Nursing: GI Conditions Quiz</title>
+<style>
+  /* System font stack — no external requests needed */
+</style>
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --teal: #1b8b8b;
+    --teal-light: #23b5b5;
+    --cream: #f5f0e8;
+    --warm-white: #fdfaf5;
+    --correct: #1a7a4a;
+    --correct-bg: #e6f4ed;
+    --wrong: #b83232;
+    --wrong-bg: #fbeaea;
+    --gold: #c9983a;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d1b2a 0%, #1a3a4a 60%, #0d2d3a 100%);
+    padding: 40px 24px 32px;
+    text-align: center;
+    border-bottom: 3px solid var(--teal);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 60% 0%, rgba(27,139,139,0.18) 0%, transparent 70%);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(27,139,139,0.2);
+    border: 1px solid var(--teal);
+    color: var(--teal-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(22px, 4vw, 34px);
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header h1 span { color: var(--teal-light); }
+  .header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-val {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 28px;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-val.correct-color { color: #4ade9a; }
+  .stat-val.wrong-color { color: #f87171; }
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 3px;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: rgba(255,255,255,0.07);
+    height: 5px;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    transition: width 0.5s ease;
+  }
+
+  /* CONTENT */
+  .content {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+  }
+
+  /* SITUATION HEADER */
+  .situation-header {
+    background: linear-gradient(135deg, rgba(27,139,139,0.12), rgba(27,139,139,0.04));
+    border-left: 4px solid var(--teal);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin-bottom: 0;
+    margin-top: 36px;
+  }
+  .situation-header:first-child { margin-top: 0; }
+  .sit-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 6px;
+  }
+  .situation-header p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.82);
+    line-height: 1.65;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--warm-white);
+    border-radius: 12px;
+    padding: 24px 24px 20px;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    transition: box-shadow 0.3s;
+  }
+  .question-card:hover { box-shadow: 0 6px 32px rgba(0,0,0,0.4); }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 9px; }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fff;
+    border: 2px solid #e2ddd5;
+    border-radius: 9px;
+    padding: 12px 16px;
+    cursor: pointer;
+    text-align: left;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    transition: all 0.18s ease;
+    width: 100%;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: rgba(27,139,139,0.05);
+    transform: translateX(3px);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: #f0ece5;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.18s;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* CORRECT */
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .option-btn.correct .opt-letter {
+    background: var(--correct);
+    color: #fff;
+  }
+  .option-btn.correct .opt-text { color: var(--correct); font-weight: 600; }
+
+  /* WRONG */
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+  .option-btn.wrong .opt-letter {
+    background: var(--wrong);
+    color: #fff;
+  }
+  .option-btn.wrong .opt-text { color: var(--wrong); font-weight: 600; }
+
+  /* DIMMED */
+  .option-btn.dimmed { opacity: 0.45; }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    align-items: center;
+    gap: 8px;
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct-fb {
+    background: var(--correct-bg);
+    color: var(--correct);
+    border: 1px solid rgba(26,122,74,0.3);
+  }
+  .feedback.wrong-fb {
+    background: var(--wrong-bg);
+    color: var(--wrong);
+    border: 1px solid rgba(184,50,50,0.3);
+  }
+  .feedback-icon { font-size: 18px; }
+
+  /* SCORE BANNER */
+  .score-banner {
+    display: none;
+    margin-top: 48px;
+    background: linear-gradient(135deg, #0d2d3a, #1a3a4a);
+    border: 2px solid var(--teal);
+    border-radius: 16px;
+    padding: 40px 32px;
+    text-align: center;
+    color: #fff;
+  }
+  .score-banner.show { display: block; }
+  .score-banner h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .score-banner .big-score {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 64px;
+    color: var(--teal-light);
+    line-height: 1;
+    margin: 16px 0;
+  }
+  .score-banner .score-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .score-breakdown-item { text-align: center; }
+  .score-breakdown-item .sbi-val {
+    font-size: 32px;
+    font-weight: 700;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+  .score-breakdown-item .sbi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.6;
+    margin-top: 4px;
+  }
+  .score-banner p { color: rgba(255,255,255,0.65); margin-bottom: 20px; }
+  .banner-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .restart-btn, .review-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 28px;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .restart-btn { background: var(--teal); color: #fff; }
+  .restart-btn:hover { background: var(--teal-light); }
+  .review-btn { background: var(--wrong); color: #fff; }
+  .review-btn:hover { background: #d94444; }
+
+  /* FLOATING SCORE PANEL */
+  .float-panel {
+    position: fixed;
+    bottom: 80px;
+    left: 16px;
+    background: rgba(13,27,42,0.96);
+    border: 1.5px solid var(--teal);
+    border-radius: 14px;
+    padding: 12px 16px;
+    color: #fff;
+    z-index: 999;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    min-width: 155px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .float-panel.hidden { transform: translateY(20px); opacity: 0; pointer-events: none; }
+  .fp-title {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 10px;
+  }
+  .fp-rows { display: flex; flex-direction: column; gap: 6px; }
+  .fp-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .fp-label { color: rgba(255,255,255,0.55); font-size: 12px; }
+  .fp-val { font-weight: 700; font-size: 15px; }
+  .fp-val.c { color: #4ade9a; }
+  .fp-val.w { color: #f87171; }
+  .fp-divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 7px 0; }
+  .fp-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 4px; height: 4px; margin-top: 8px; overflow: hidden; }
+  .fp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--teal-light)); border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+  .fp-pct { text-align: center; font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 5px; }
+
+  /* REVIEW MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 2000;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+  }
+  .modal-overlay.show { display: block; }
+  .modal-box {
+    background: #0d1b2a;
+    border: 2px solid var(--teal);
+    border-radius: 16px;
+    margin: 0 auto;
+    max-width: 760px;
+    padding: 28px 20px 36px;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .modal-header h2 { font-family: Georgia, serif; color: #fff; font-size: 20px; }
+  .modal-header h2 span { color: var(--wrong); }
+  .modal-close {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: -apple-system, sans-serif;
+    font-weight: 600;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.2); }
+  .review-card {
+    background: #111f30;
+    border-radius: 12px;
+    padding: 18px 18px 14px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--wrong);
+  }
+  .rc-num { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--wrong); text-transform: uppercase; margin-bottom: 6px; }
+  .rc-question { color: rgba(255,255,255,0.9); font-size: 14px; line-height: 1.55; margin-bottom: 12px; }
+  .rc-answers { display: flex; flex-direction: column; gap: 6px; }
+  .rc-ans { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 7px; font-size: 13px; }
+  .rc-ans.your-ans { background: rgba(184,50,50,0.15); border: 1px solid rgba(184,50,50,0.4); color: #f87171; }
+  .rc-ans.correct-ans { background: rgba(26,122,74,0.15); border: 1px solid rgba(26,122,74,0.4); color: #4ade9a; }
+  .rc-ans-badge { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; opacity: 0.8; padding-top: 1px; }
+  .rc-ans-text { line-height: 1.45; }
+  .modal-empty { text-align: center; color: rgba(255,255,255,0.5); padding: 48px 0; font-size: 15px; }
+
+  /* SCROLL TO TOP */
+  .back-top {
+    position: fixed;
+    bottom: 24px; right: 16px;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 998;
+  }
+  .back-top.visible { opacity: 1; pointer-events: auto; }
+  .back-top:hover { background: var(--teal-light); transform: translateY(-2px); }
+
+  @media (max-width: 600px) {
+    .question-card { padding: 18px 16px 16px; }
+    .option-btn { font-size: 13px; padding: 11px 13px; }
+    .stats-bar { gap: 20px; }
+    .stat-val { font-size: 22px; }
+    .float-panel { bottom: 80px; left: 12px; min-width: 145px; }
+    .back-top { bottom: 24px; right: 12px; }
+    .modal-overlay { padding: 10px; }
+    .modal-box { padding: 20px 14px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Post Lecture Examination</div>
+  <h1>Medical-Surgical Nursing<br><span>Care of Clients with GI Conditions</span></h1>
+  <p>Comprehensive Program for Nurses' Licensure Examination 2025 &nbsp;·&nbsp; 100 Items</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val" id="stat-answered">0</div><div class="stat-label">Answered</div></div>
+    <div class="stat"><div class="stat-val correct-color" id="stat-correct">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat"><div class="stat-val wrong-color" id="stat-wrong">0</div><div class="stat-label">Wrong</div></div>
+    <div class="stat"><div class="stat-val" id="stat-remaining">100</div><div class="stat-label">Remaining</div></div>
+  </div>
+</div>
+<div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+<div class="content" id="quiz-content">
+</div>
+
+<!-- FLOATING SCORE PANEL -->
+<div class="float-panel hidden" id="floatPanel">
+  <div class="fp-title">&#128202; Live Score</div>
+  <div class="fp-rows">
+    <div class="fp-row"><span class="fp-label">&#9989; Correct</span><span class="fp-val c" id="fp-correct">0</span></div>
+    <div class="fp-row"><span class="fp-label">&#10060; Wrong</span><span class="fp-val w" id="fp-wrong">0</span></div>
+    <hr class="fp-divider">
+    <div class="fp-row"><span class="fp-label">Remaining</span><span class="fp-val" id="fp-remaining">100</span></div>
+  </div>
+  <div class="fp-bar-wrap"><div class="fp-bar-fill" id="fp-bar"></div></div>
+  <div class="fp-pct" id="fp-pct">0 / 100 answered</div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Wrong Answers <span id="review-count"></span></h2>
+      <button class="modal-close" onclick="closeReview()">Close</button>
+    </div>
+    <div id="review-list"></div>
+  </div>
+</div>
+
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
+
+<script>
+var QUESTIONS = [
+  { sit: 1, sitText: "Situation 1. Assessment is the first step of the nursing process and involves collecting information about the patient's health status. The nurse must be able to differentiate normal findings from abnormal ones to identify health problems accurately. A thorough assessment helps guide the rest of the nursing process.", q: 1, text: "Nurse Belle is caring for a patient with abdominal pain. She knows that the best sequence to perform the assessment is:", opts: ["Inspection, palpation, percussion, and auscultation","Inspection, percussion, palpation, and auscultation","Inspection, auscultation, percussion, and palpation","Inspection, auscultation, palpation, and percussion"], answer: 2 },
+  { sit: 1, q: 2, text: "Nurse Belle auscultates a patient's abdomen and notes one or two bowel sounds during a 2-minute assessment. How should she document the patient's bowel sounds?", opts: ["Normal","Hypoactive","Hyperactive","Paralytic ileus"], answer: 1 },
+  { sit: 1, q: 3, text: "After auscultating the abdomen, Nurse Belle should report which finding to the primary care provider?", opts: ["Absence of bowel sounds for 60 seconds.","Continuous bowel sounds over the ileocecal valve.","Bruit over the aorta.","A completely irregular pattern of bowel sounds."], answer: 2 },
+  { sit: 1, q: 4, text: "Another patient was rushed to the emergency department complaining of right lower quadrant pain. Which of the following laboratory findings should be promptly reported to the physician?", opts: ["Hematocrit 42%","Serum potassium 4.2 mEq/L","Serum Sodium 135 mEq/L","White blood cell (WBC) count 22,800/mm3"], answer: 3 },
+  { sit: 1, q: 5, text: "A patient asks the nursing aide for a bedpan. When the patient is finished, the nursing aide notifies Nurse Belle that the patient has bright red streaks of blood in the stool. What is this most likely a result of?", opts: ["A diet high in red meat.","Upper GI bleed.","Lower GI bleed.","Use of iron supplements."], answer: 2 },
+  { sit: 2, sitText: "Situation 2. Manny Gah, a 40-year-old male patient, is admitted with complaints of persistent heartburn and regurgitation. He reports experiencing a sour taste in his mouth, especially after meals, and sometimes feels a burning sensation in his chest that worsens when lying down. The patient has a history of obesity and occasionally consumes large, greasy meals. The patient is being transferred to a gastroenterology unit for further evaluation and treatment.", q: 6, text: "Nurse Mariet is formulating a nursing care plan for Manny Gah. Which dietary modifications should be included in the plan of care?", opts: ["Allow any of the patient's favorite foods as long as the amount is limited.","Have the patient perform eructation exercises several times a day.","Eat four (4) to six (6) small meals a day and limit fluids during mealtimes.","Encourage the patient to consume a glass of red wine with one (1) meal a day."], answer: 2 },
+  { sit: 2, q: 7, text: "Which nursing interventions should Nurse Mariet implement, specifically regarding Manny's position and other recommended practices?", opts: ["Place the patient prone in bed and administer nonsteroidal anti-inflammatory medications.","Have the patient remain upright at all times and walk for 30 minutes three (3) times a week.","Instruct the patient to maintain a right lateral side-lying position and take antacids before meals.","Elevate the head of the bed (HOB) 30 degrees and discuss lifestyle modifications with the patient."], answer: 3 },
+  { sit: 2, q: 8, text: "Nurse Mariet is reviewing his knowledge about GERD. He correctly identifies that the most common comorbid disease associated with GERD is?", opts: ["Adult-onset asthma.","Pancreatitis.","Peptic ulcer disease.","Increased gastric emptying."], answer: 0 },
+  { sit: 2, q: 9, text: "Nurse Mariet is reviewing Manny's Medication regimen. Which among the following medications must be administered on an empty stomach to successfully coat the ulcer and protect it from further injury?", opts: ["Omeprazole","Acetaminophen","Ranitidine","Sucralfate"], answer: 3 },
+  { sit: 2, q: 10, text: "Nurse Mariet, the charge nurse, is making assignments. Which patient should be assigned to the most experienced nurse?", opts: ["The 39-year-old patient diagnosed with lower esophageal dyafunction is complaining of pyrosis.","The 54-year-old patient diagnosed with Barrett's esophagus is scheduled to have an endoscopy this morning.","The 46-year-old patient diagnosed with gastroesophageal reflux disease has wheezes in all five (5) lobes.","The 68-year-old patient who is three (3) days postoperative for hiatal hernia and needs to be ambulated four (4) times today."], answer: 2 },
+  { sit: 3, sitText: "Situation 3. Nilo Butay, a 52-year-old male patient, is admitted with severe epigastric pain and a burning sensation that worsens at night. He also reports having black, tarry stools over the past week.", q: 11, text: "When obtaining a nursing history from a patient with a suspected duodenal ulcer, which signs and symptoms should Nurse Junjun assess? Select all that apply. I. Epigastric pain at night  II. Relief of epigastric pain after eating.  III. Vomiting.  IV. Weight loss.  V. Melena  VI. Hematochezia", opts: ["I, II, & V","I, III, & VI","III, IV, & V","III, IV, & VI"], answer: 0 },
+  { sit: 3, q: 12, text: "Which of the following diagnostic examinations would confirm the diagnosis of peptic ulcer disease?", opts: ["Esophagogastroduodenoscopy.","Magnetic resonance imaging (MRI).","Occult blood test.","Gastric acid stimulation."], answer: 0 },
+  { sit: 3, q: 13, text: "Nurse Junjun is providing health teaching about the patient's medication regimen. Which of the following statements best indicates that the patient understands how to correctly take the antacid?", opts: ["I should take my antacid before I take my other medications.","I need to decrease my intake of fluids so that I don't dilute the effects of my antacid.","My antacid will be most effective if I take it whenever I experience stomach pains.","It is best for me to take my antacid 1 to 3 hours after meals."], answer: 3 },
+  { sit: 4, sitText: "Situation 4. A 48-year-old male patient is admitted to the hospital with a chief complaint of burning epigastric pain. He also reported episodes of occasional vomiting, with the vomit appearing like coffee grounds.", q: 14, text: "The physician suspects the presence of a gastric ulcer. Which of the following findings would support the diagnosis of a gastric ulcer?", opts: ["Presence of blood in the patient's stool for the past month.","Complaints of epigastric pain 2 to 3 hours after ingesting food.","Sharp pain in the right upper quadrant of the abdomen after eating a heavy meal.","Complaints of epigastric pain 30 to 60 minutes after ingesting food."], answer: 1 },
+  { sit: 4, q: 15, text: "One day after Mr. Butay's admission, he suddenly develops pain in the midepigastric region along with a rigid, board-like abdomen. Nurse Junjun should do which of the following first?", opts: ["Administer pain medications as prescribed.","Raise the head of the bed.","Prepare to insert a nasogastric tube.","Notify the physician."], answer: 1 },
+  { sit: 4, q: 16, text: "The physician suspects the presence of a gastric ulcer. Which of the following findings would support the diagnosis of a gastric ulcer?", opts: ["Presence of blood in the patient's stool for the past month.","Complaints of epigastric pain 2 to 3 hours after ingesting food.","Sharp pain in the right upper quadrant of the abdomen after eating a heavy meal.","Complaints of epigastric pain 30 to 60 minutes after ingesting food."], answer: 3 },
+  { sit: 4, q: 17, text: "Nurse Werdna is preparing to administer the patient's medications. In preparing herself for delivering health teaching, she recalls that the purpose of Ranitidine is to:", opts: ["Heal the ulcer.","Protect the ulcer surface from acids.","Reduce or neutralize acid concentration.","Limit gastric acid secretion."], answer: 3 },
+  { sit: 4, q: 18, text: "Nurse Werdna also knows that the proper way of taking Ranitidine is to take it:", opts: ["Before meals.","With meals.","At bedtime.","When pain occurs."], answer: 2 },
+  { sit: 4, q: 19, text: "As Nurse Werdna enters the patient's room, he finds the patient surrounded by papers from a briefcase and arguing on the telephone with a coworker. Nurse Werdna's response to observing these actions should be based on knowledge that:", opts: ["Involvement with the job will keep the patient from becoming bored.","A relaxed environment will promote ulcer healing.","Not keeping up with the job will increase the patient's stress level.","Setting limits on the patient's behavior is an important nursing responsibility."], answer: 1 },
+  { sit: 4, q: 20, text: "The patient is now scheduled for discharge. As part of Nurse Werdna's discharge teaching, she instructs the patient to avoid intense physical activity and stress. Which strategy should the patient incorporate into the home care plan?", opts: ["Conduct physical activity in the morning in order to be able to rest in the afternoon.","Have the family agree to perform the necessary yard work at home.","Give up jogging and substitute a less demanding hobby.","Incorporate periods of physical and mental rest in the daily schedule."], answer: 3 },
+  { sit: 5, sitText: "Situation 5. Jung Coke, a 35-year-old male patient, is admitted with severe abdominal pain and frequent bloody diarrheas. He reports fatigue, unintentional weight loss, and urgency of bowel movements. He is suspected to have Ulcerative Colitis.", q: 21, text: "Mr. Jung has been scheduled for a barium enema procedure. Which finding is consistent with Ulcerative Colitis?", opts: ["Cobblestone appearance of the colon","Cullen's Sign","Lead-Pipe Sign","McBurney's Sign"], answer: 2 },
+  { sit: 5, q: 22, text: "After a series of tests, a diagnosis of ulcerative colitis was confirmed. Which intervention should Nurse Jenna implement?", opts: ["Provide a low-residue diet.","Rest the patient's bowel.","Assess vital signs daily.","Administer antacids orally."], answer: 1 },
+  { sit: 5, q: 23, text: "The doctor orders total parenteral nutrition for Mr. Jung. Which intervention should the nurse implement?", opts: ["Check the patient's glucose level.","Administer an oral hypoglycemic.","Assess the peripheral intravenous site.","Monitor the patient's oral food intake."], answer: 0 },
+  { sit: 5, q: 24, text: "The patient diagnosed with ulcerative colitis has an ileostomy. Which statement indicates the patient needs more teaching concerning the ileostomy?", opts: ["My stoma should be pink and moist.","I will irrigate my ileostomy every morning.","If I get a red, bumpy, itchy rash, I will call my doctor.","I will change my pouch if it starts leaking."], answer: 1 },
+  { sit: 5, q: 25, text: "The patient diagnosed with ulcerative colitis is prescribed a low-residue diet. Which meal selection indicates the patient understands the diet teaching?", opts: ["Grilled hamburger on a wheat bun and fried potatoes.","A chicken salad sandwich and lettuce and tomato salad.","Roast pork, white rice, and plain custard.","Fried fish, whole grain pasta, and fruit salad."], answer: 2 },
+  { sit: 6, sitText: "Situation 6. Nakasha Vu, a 28-year-old female patient, is admitted with persistent diarrhea, abdominal cramping, and unintentional weight loss. She reports fatigue, the presence of mouth ulcers, and occasional blood in the stool. A diagnosis of Crohn's disease was suspected.", q: 26, text: "Recalling his knowledge on inflammatory bowel disease, Nurse Nini determines that all of the following information is true EXCEPT:", opts: ["Crohn's Disease is also known as regional enteritis.","Crohn's Disease and Ulcerative Colitis are two forms of IBS.","Ulcerative Colitis does not affect the serosa layer of the GI tract.","Crohn's Disease causes a cobblestone appearance of the GI lining"], answer: 1 },
+  { sit: 6, q: 27, text: "Which statement by Ms. Nakasha would support a diagnosis of Crohn's disease?", opts: ["My pain goes away when I have a bowel movement.","I have bright red blood in my stool all the time.","I have episodes of diarrhea and constipation.","My abdomen is hard and rigid and I have a fever."], answer: 2 },
+  { sit: 6, q: 28, text: "Nurse Nini is aware that the following are complications associated with Crohn's Disease, EXCEPT:", opts: ["Strictures","Toxic Megacolon","Fistulas","Anal Fissure"], answer: 1 },
+  { sit: 6, q: 29, text: "Reflecting on her previous experience of taking care of patients with Inflammatory Bowel Disease, Nurse Nini realizes which patient is most at risk for severe malnourishment?", opts: ["A patient with Ulcerative Colitis.","A patient with Crohn's Disease.","Both A and B.","None of the above."], answer: 1 },
+  { sit: 6, q: 30, text: "Ms. Nakasha Vu asks Nurse Nini whether surgery is necessary to treat the condition. How should the nurse respond?", opts: ["Surgery can prevent the long-term spread or worsening of Crohn's disease.","Surgery is almost never necessary and cannot treat Crohn's disease or its complications.","Surgery is most often performed when there are complications such as bowel obstruction.","Surgery is always performed at some point to treat Crohn's disease."], answer: 2 },
+  { sit: 7, sitText: "Situation 7. Mang Tomas, a 58-year-old male, is admitted with sudden-onset left lower quadrant abdominal pain, fever, and nausea. He reports chills, loss of appetite, and constipation for the past three months. A CT scan revealed sigmoid colon inflammation with no masses or signs of obstruction.", q: 31, text: "Mang Tomas is complaining of severe pain in the left lower quadrant and has an oral temperature of 100.6 F. Which intervention should Nurse Nenet implement first?", opts: ["Notify the health-care provider.","Document the findings in the chart.","Administer an oral antipyretic.","Assess the patient's abdomen."], answer: 3 },
+  { sit: 7, q: 32, text: "A diagnosis of acute diverticulitis was confirmed, and a set of doctor's orders was provided. Which order should Nurse Nenet question?", opts: ["Insert a nasogastric tube.","Start an IV with D5W at 125 mL/hr.","Put the patient on a clear liquid diet.","Place the patient on bed rest with bathroom privileges."], answer: 1 },
+  { sit: 7, q: 33, text: "Nurse Nenet reviews Mang Tomas' laboratory findings. Which among the following is expected for a patient with diverticulitis?", opts: ["RBC: 7.5 x 10^6 /mm3","Platelet: 90,000 /mm^3","WBC: 20,000 /m^3","BUN: 40 mg/dL"], answer: 2 },
+  { sit: 7, q: 34, text: "Nurse Nenet is providing health teaching to Mang Tomas. All of the following are ways to prevent an acute exacerbation of diverticulosis EXCEPT:", opts: ["Eat a high-fiber diet.","Increase fluid intake.","Take an antacid every two hours.","Walk 30 minutes a day."], answer: 2 },
+  { sit: 7, q: 35, text: "As part of her discharge teaching, Nurse Nenet should instruct Mang Tomas to integrate which of the following into his daily routine?", opts: ["Using enemas to relieve constipation.","Decreasing fluid intake to increase the formed consistency of the stool.","Eating a high-fiber diet when symptomatic with diverticulitis.","Refraining from straining and lifting activities."], answer: 3 },
+  { sit: 8, sitText: "Situation 8. Zack-Kieth Chan, a 54-year-old male, is admitted with complaints of fatigue and abdominal discomfort. He reports that he has observed the aforementioned symptoms, together with blood in her stool, for the past two months. She also mentions a feeling of incomplete bowel emptying and a recent loss of appetite.", q: 36, text: "Nurse Margo is admitting Mr. Chan to the medical floor with a working diagnosis of adenocarcinoma of the rectosigmoid colon. Which assessment data support the diagnosis?", opts: ["The patient reports up to 20 bloody stools per day.","The patient has a feeling of fullness after a heavy meal.","The patient has diarrhea alternating with constipation.","The patient complains of right lower quadrant pain."], answer: 2 },
+  { sit: 8, q: 37, text: "Mr. Chan asks Nurse Margo, why did I get this cancer. Which of the following would be the best response to Mr. Chan's inquiry?", opts: ["Research shows a lack of fiber in the diet can cause colon cancer.","It is not common to get colon cancer at your age; it is usually in young people.","No one knows why anyone gets cancer; it just happens to some people.","Women usually get colon cancer more often than men, but not always."], answer: 0 },
+  { sit: 8, q: 38, text: "Mr. Chan then underwent an abdominal perineal resection, resulting in the formation of a stoma. Which of the following interventions should the nurse NOT implement?", opts: ["Provide meticulous skin care to the stoma.","Maintain the indwelling catheter.","Irrigate the JP drains every shift.","Position the patient semirecumbent."], answer: 2 },
+  { sit: 8, q: 39, text: "3 days after the operation, Nurse Margo noticed that the patient still refuses to look at or care for his colostomy. Which of the following statements by the nurse would be most appropriate?", opts: ["It has been 3 days since your surgery. You have to learn to care for your colostomy before you leave the hospital.","I think we will need to teach your wife to care for your colostomy if you are not going to be able to do it.","I understand how you are feeling. It is important for you to feel attractive and you think having a colostomy changes your attractiveness.","I can see that you are upset. Would you like to share your concerns with me?"], answer: 3 },
+  { sit: 8, q: 40, text: "The patient with abdominal perineal resection is being discharged. Which discharge information should the nurse teach?", opts: ["The stoma should be red, pink, or purple in color.","Limit ambulation to prevent the pouch from coming off.","Take pain medication when the pain level is at an 8.","Empty the pouch when it is one-third to one-half full."], answer: 3 },
+  { sit: 9, sitText: "Situation 9. Mareng Jema, a 45-year-old female patient with a history of ulcerative colitis, underwent a total colectomy with ileostomy placement.", q: 41, text: "Nurse Liam, the PACU nurse, completes his initial assessment. Which stoma appearance is most concerning?", opts: ["Pale with mild swelling.","Pink with no blood or swelling present","Red, moist stoma but without stool present.","Ruby red and moist to the touch"], answer: 0 },
+  { sit: 9, q: 42, text: "Immediately after having surgery to create an ileostomy, which goal has the highest priority?", opts: ["Providing relief from constipation.","Assisting the patient with self-care activities.","Maintaining fluid and electrolyte balance.","Minimizing odor formation."], answer: 2 },
+  { sit: 9, q: 43, text: "Nurse Liam is now teaching Ms. Jema how to care for an ileostomy. Ms. Jema asks him how long he should wear the pouch before changing it. Nurse Liam should tell the patient which of the following?", opts: ["The pouch is changed only when it leaks.","You can wear the pouch for about 4 to 7 days.","You should change the pouch every evening before bedtime.","It depends on your activity level and your diet."], answer: 1 },
+  { sit: 9, q: 44, text: "Nurse Liam finds Ms. Jema crying. Ms. Jema explains to the nurse that she is upset because she knows she won't be able to have children now that she has an ileostomy. Which of the following would be the best response by the nurse?", opts: ["Many women with ileostomies decide to adopt. Why don't you consider that option?","Having an ileostomy does not necessarily mean that you cannot bear children. Let's talk about your concerns.","I can understand your reasons for being upset. Having children must be important to you.","I'm sure you will adjust to this situation with time. Try not to be too upset."], answer: 1 },
+  { sit: 9, q: 45, text: "A few hours later, Ms. Jema develops a sudden onset of abdominal cramps, vomiting, and watery discharge from the ileostomy. Nurse Liam should:", opts: ["Tell the patient to take an antiemetic.","Encourage the patient to increase fluid intake to 3 L/day to replace fluid lost through vomiting.","Instruct the patient to take 30 mL of milk of magnesia to stimulate a bowel movement.","Notify the physician."], answer: 1 },
+  { sit: 10, sitText: "Situation 10. A nurse in the gastrointestinal ward is preparing to care for patients with diarrhea and constipation, two of the most common conditions on the unit.", q: 46, text: "The patient has been experiencing difficulty and straining when expelling feces. Which intervention should the nurse discuss with the patient?", opts: ["Explain that some blood in the stool will be normal for the patient.","Place the patient on a low-fiber diet","Encourage the patient to use a cathartic laxative on a daily basis.","Place the patient on a high-fiber diet."], answer: 3 },
+  { sit: 10, q: 47, text: "The charge nurse has just received the shift report. Which patient should the nurse see first?", opts: ["The patient diagnosed with Crohn's disease had two (2) semiformd stools on the previous shift.","The elderly patient admitted from another facility is complaining of constipation.","The patient diagnosed with AIDS who had a 200-mL diarrhea stool and has elastic skin tissue turgor.","The patient diagnosed with hemorrhoids had some spotting of bright red blood on the toilet tissue."], answer: 2 },
+  { sit: 10, q: 48, text: "The patient diagnosed with AIDS is experiencing voluminous diarrhea. Which interventions should the nurse NOT implement?", opts: ["Monitor diarrhea, charting amount, character, and consistency.","Assess the patient's tissue turgor every day.","Weigh the patient daily in the same clothes and at the same time.","Assist the patient with a warm sitz bath PRN."], answer: 3 },
+  { sit: 10, q: 49, text: "A patient from the emergency department was transferred to the gastrointestinal ward. The patient reported that he has been experiencing frequent, watery, bloody stools after eating some undercooked meat at a fast-food restaurant. Which intervention should be implemented first?", opts: ["Obtain a stool sample from the patient.","Initiate antibiotic therapy intravenously.","Have the laboratory draw a complete blood count.","Administer antidiarrheal medication."], answer: 0 },
+  { sit: 10, q: 50, text: "The nurse is collaborating with the dietitian for planning the menu for the day. Which foods should be recommended for the immobile patients for whom swallowing is not an issue?", opts: ["Cheeseburger and milkshake.","Canned peaches and a sandwich on whole wheat bread.","Mashed potatoes and mechanically ground red meat.","Biscuits and gravy with bacon"], answer: 1 },
+  { sit: 11, sitText: "Situation 11. La Maesha Bachana, a 45-year-old female is admitted with severe right upper quadrant abdominal pain that radiates to her shoulder. She reports nausea, vomiting, fever, and bloating that started after eating a high-fat meal. On examination, she has tenderness in the right upper quadrant and a positive Murphy's sign.", q: 51, text: "Ms. La Maesha is being transferred to the medical unit. In the endorsement, the transferring nurse tells Nurse Budoy that the patient has a positive Murphy's sign. Nurse Budoy knows that this means:", opts: ["The patient stops breathing in when the examiner palpates under the ribs on the right upper side of the abdomen at the midclavicular line.","The patient stops breathing out when the examiner palpates under the ribs on the right upper side of the abdomen at the midclavicular line.","The patient verbalizes pain when the lower right quadrant is palpated.","The patient reports pain when pressure is applied to the right lower quadrant, but then reports an increase in pain intensity when the pressure is released."], answer: 0 },
+  { sit: 11, q: 52, text: "After the endorsement, Nurse Budoy performs his initial assessment on the patient. The following are expected signs associated with acute cholecystitis, EXCEPT:", opts: ["Epigastric pain that radiates to the right scapula.","Pain and fullness that increase after eating a greasy or spicy meal.","Right lower quadrant pain with rebound tenderness.","Fever."], answer: 2 },
+  { sit: 11, q: 53, text: "Ms. La Maesha is now four hours postoperative open cholecystectomy. Which data warrants immediate attention by Nurse Budoy?", opts: ["Absent bowel sounds in all four (4) quadrants.","The T-tube has 60 mL of green drainage.","Urine output of 100 mL in the past three (3) hours.","Refusal to turn, deep breathe, and cough."], answer: 3 },
+  { sit: 11, q: 54, text: "Upon assessment, Nurse Budoy notes a large amount of red drainage on the dressing of a patient who is six hours postoperative open cholecystectomy. Which intervention should Nurse Budoy implement?", opts: ["Measure the abdominal girth.","Palpate the lower abdomen for a mass.","Turn to the side to assess for further drainage.","Remove the dressing to determine the source"], answer: 3 },
+  { sit: 11, q: 55, text: "Nurse Budoy is now providing discharge teaching. Which discharge teaching, when selected by Ms. La Maesha, indicates that the nurse's teaching has been successful?", opts: ["Low-fat, low-carbohydrate meals.","High-fat, high-carbohydrate meals","Low-fat, high-carbohydrate meals.","High-fat, low-protein meals."], answer: 0 },
+  { sit: 12, sitText: "Situation 12. Anne Curtains, a 52-year-old female patient, is admitted with intermittent right upper quadrant abdominal pain that worsens after meals, especially those high in fat. An abdominal ultrasound reveals the presence of multiple gallstones.", q: 56, text: "Ms. Curtains has severe abdominal pain and nausea, and has vomited several times. Based on these data, which nursing action would have the highest priority for intervention at this time?", opts: ["Manage anxiety.","Restore fluid loss.","Manage the pain.","Replace nutritional loss."], answer: 2 },
+  { sit: 12, q: 57, text: "Two hours after a laparoscopic cholecystectomy, the patient is now complaining of pain in the right shoulder. Which nursing intervention should the nurse implement?", opts: ["Apply a heating pad to the abdomen for 15 to 20 minutes.","Administer morphine sulfate intravenously after diluting with saline.","Contact the surgeon for an order to x-ray the right shoulder.","Apply a sling to the right arm, which was injured during surgery."], answer: 0 },
+  { sit: 12, q: 58, text: "Ms. Curtains has now been admitted to the medical surgical unit following a cholecystectomy. He has a Jackson Pratt drain with a portable suction unit attached. After 4 hours, the drainage unit is full. The nurse should do which of the following?", opts: ["Notify the surgeon.","Remove the drain and suction unit.","Check the dressing for bleeding.","Empty the drainage unit."], answer: 3 },
+  { sit: 12, q: 59, text: "Ms. Curtains vital signs have now been stable over the last 24 hours, with the most recent temperature 37C, BP 118/76 mmHg, RR 16/min, and HR 78 bpm, but are now changing. Which of the following vital signs would indicate that the nurse should contact the physician?", opts: ["Temperature 38.8C, BP 140/86 mmHg, HR 94 bpm, RR 24/min.","Temperature 38.2C, BP 118/68 mmHg, HR 84 bpm, RR 20/min.","Temperature 37.5C, BP 126/80 mmHg, HR 58 bpm, RR 16/min.","Temperature 36.4C, BP 98/64 mmHg, HR 98 bpm, RR 18/min."], answer: 0 },
+  { sit: 12, q: 60, text: "Which of the following discharge instructions would be appropriate for a patient who has had a laparoscopic cholecystectomy and has sutures covered by steri-strips?", opts: ["Avoid showering for 1 week after surgery","Return to work within 1 week.","Leave steri-strips in place until you see the surgeon at the postoperative visit","None of the above"], answer: 2 },
+  { sit: 13, sitText: "Situation 13. Totskie, a 40-year-old male patient, is seeking consultation in the Barangay Health Center with complaints of fatigue, nausea, and loss of appetite. He recently returned from an international trip and admits to eating street food.", q: 61, text: "Nurse Kiko, a public health nurse, is providing health teaching to barangay health workers about hepatitis. Which type of hepatitis is transmitted by the fecal-oral route via contaminated food, water, or direct contact with an infected person?", opts: ["Hepatitis C.","Hepatitis D.","Hepatitis A.","Hepatitis B."], answer: 2 },
+  { sit: 13, q: 62, text: "Totskie is in the pre-icteric phase of hepatitis. Which signs/symptoms should Nurse Kiko expect the patient to exhibit during this phase?", opts: ["Clay-colored stools and jaundice.","Normal appetite and pruritus.","Being afebrile and left upper quadrant pain.","Complaints of fatigue and diarrhea."], answer: 3 },
+  { sit: 13, q: 63, text: "Another patient with hepatitis comes in. Which instruction should the nurse discuss with the patient who is in the icteric phase of Hepatitis C?", opts: ["Decrease alcohol intake.","Encourage rest periods.","Eat a large evening meal.","Drink diet drinks and juices."], answer: 0 },
+  { sit: 13, q: 64, text: "The patient then asks Nurse Kiko, why are my stools clay-colored? On which scientific rationale should the nurse base the response?", opts: ["There is an increase in serum ammonia level.","The liver is unable to excrete bilirubin.","The liver is unable to metabolize fatty foods.","A damaged liver cannot detoxify vitamins."], answer: 1 },
+  { sit: 13, q: 65, text: "Which statement by the patient diagnosed with hepatitis warrants immediate intervention by Nurse Kiko?", opts: ["I will not drink any type of beer or mixed drink.","I will get adequate rest so I don't get exhausted.","I had a big hearty breakfast this morning.","I took some cough syrup for this nasty head cold."], answer: 3 },
+  { sit: 14, sitText: "Situation 14. Fallah Jubog, a 50-year-old male patient, is admitted with complaints of mild, right upper quadrant discomfort, and intermittent nausea. He reports loss of appetite and unexplained weight loss over the past few months. An abdominal ultrasound reveals early signs of liver fibrosis without significant portal hypertension.", q: 66, text: "Nurse Gayle is assessing a patient who is in the early stages of liver cirrhosis. Which focused assessment is appropriate?", opts: ["Peripheral edema","Ascites","Anorexia","Jaundice"], answer: 2 },
+  { sit: 14, q: 67, text: "Fast forward to a few months after Mr. Jubog's previous admission, he returns to the hospital since he noticed that he began to develop ascites. Spironolactone (Aldactone) is prescribed to treat the ascites. The nurse should monitor the patient closely for which of the following drug-related adverse effects?", opts: ["Constipation.","Hyperkalemia.","Irregular pulse.","Dysuria."], answer: 1 },
+  { sit: 14, q: 68, text: "Lactulose was prescribed for Mr. Jubog. During the assessment, the nurse notes increased confusion and asterixis. The nurse should:", opts: ["Assess for gastrointestinal bleeding.","Hold the lactulose.","Increase protein in the diet.","Monitor serum bilirubin levels."], answer: 0 },
+  { sit: 14, q: 69, text: "He is then given 100 mL of 25% serum albumin IV. Which finding would best indicate that the albumin is having its desired effect?", opts: ["Increased urine output.","Increased serum albumin level.","Decreased anorexia.","Increased ease of breathing."], answer: 0 },
+  { sit: 14, q: 70, text: "A few days after the patient's admission, he is now scheduled for discharge. Nurse Gayle is providing discharge instructions for home management of liver cirrhosis. Which of the following statements best indicates that the patient has understood the teaching?", opts: ["I should eat a high-protein, high-carbohydrate diet to provide energy.","It is safer for me to take acetaminophen (Tylenol) for pain instead of aspirin.","I should avoid constipation to decrease the chances of bleeding.","If I get enough rest and follow my diet, it is possible for my cirrhosis to be cured."], answer: 2 },
+  { sit: 15, sitText: "Situation 15. Jomar Padilla, a 58-year-old male patient with a history of chronic hepatitis C and alcohol-related liver cirrhosis, presents with profound fatigue, worsening confusion, and abdominal distension. Physical examination reveals the presence of jaundice, ascites, lower extremity edema, and asterixis.", q: 71, text: "Jomar Padilla, a patient with end-stage liver failure, is admitted with esophageal bleeding. The HCP inserts and inflates a Sengstaken-Blakemore tube. Which nursing intervention should the nurse implement for this treatment?", opts: ["Assess the gag reflex every shift.","Keep a pair of scissors at the patient's bedside.","Administer the laxative lactulose (Chromulac).","Monitor the patient's ammonia level."], answer: 1 },
+  { sit: 15, q: 72, text: "Which assessment question is priority for the nurse to ask the patient diagnosed with end-stage liver failure secondary to alcoholic cirrhosis?", opts: ["How many years have you been drinking alcohol?","Have you completed an advance directive?","When did you have your last alcoholic drink?","What foods did you eat at your last meal?"], answer: 2 },
+  { sit: 15, q: 73, text: "Which gastrointestinal assessment data should the nurse expect to find when assessing the patient in end-stage liver failure?", opts: ["Hypoalbuminemia and muscle wasting.","Oligomenorrhea and decreased body hair.","Clay-colored stools and hemorrhoids.","Dyspnea and caput medusae."], answer: 2 },
+  { sit: 15, q: 74, text: "Which complication indicates the patient is at risk for developing hepatic encephalopathy?", opts: ["Gastrointestinal bleeding.","Hypoalbuminemia.","Splenomegaly.","Hyperaldosteronism."], answer: 0 },
+  { sit: 15, q: 75, text: "Upon further assessment, it was also found that the patient was also manifesting signs of hepatic encephalopathy. Which dietary restriction should be implemented by the nurse to address this complication?", opts: ["Restrict sodium intake to 2g/day.","Limit oral fluids to 1,500 mL/day.","Decrease the daily fat intake.","Reduce protein intake to 60 to 80 g/day."], answer: 3 },
+  { sit: 16, sitText: "Situation 16. Nurse Jarrean, a nurse in the surgical unit is assigned to care for a patient receiving total parenteral nutrition (TPN) therapy after undergoing bowel resection surgery.", q: 76, text: "Total parenteral nutrition (TPN) is prescribed for a patient who has recently had a small and large bowel resection, and who is currently not taking anything by mouth. Nurse Jar should:", opts: ["Administer TPN through a nasogastric or gastrostomy tube.","Handle TPN using strict aseptic technique.","Auscultate for the presence of bowel sounds prior to administering TPN.","Designate a peripheral intravenous (IV) site for TPN administration."], answer: 1 },
+  { sit: 16, q: 77, text: "Nurse Jar should assess a patient's ability to metabolize the TPN solution adequately by monitoring the patient for which of the following signs?", opts: ["Tachycardia.","Hypertension.","Elevated blood urea nitrogen concentration.","Hyperglycemia."], answer: 3 },
+  { sit: 16, q: 78, text: "Nurse Jar is changing the subclavian dressing of the patient who is receiving total parenteral nutrition. When assessing the catheter insertion site, Nurse Jar notes the presence of yellow drainage from around the sutures that are anchoring the catheter. Which action should she take first?", opts: ["Clean the insertion site and redress the area.","Document assessment findings in the patient's chart.","Obtain a culture specimen of the drainage.","Notify the physician."], answer: 2 },
+  { sit: 16, q: 79, text: "Which of the following interventions should Nurse Jar include in the patient's plan of care to prevent complications associated with TPN administered through a central line?", opts: ["Use a clean technique for all dressing changes.","Tape all connections of the system.","Encourage bed rest.","Cover the insertion site with a moisture-proof dressing."], answer: 1 },
+  { sit: 16, q: 80, text: "Nurse Jar is assisting with the removal of a central venous access device (CVAD). She should instruct the patient to:", opts: ["Turn to the left side.","Exhale slowly and evenly.","Turn to the right side.","Take a deep breath and hold it."], answer: 3 },
+  { sit: 17, sitText: "Situation 17. Pedro Penduko, a 60-year-old male patient, is admitted with progressive weight loss, early satiety, and persistent epigastric discomfort over the past three months. He reports occasional nausea, bloating, and a recent decrease in appetite. A gastric endoscopy was scheduled to evaluate for possible malignancy.", q: 81, text: "Mr. Pedro undergoes an endoscopy of the stomach. Which of the following assessments made after the procedure would indicate the development of a potential complication?", opts: ["The patient has a sore throat.","The patient displays signs of sedation.","The patient experiences a sudden increase in temperature.","The patient demonstrates a lack of appetite."], answer: 2 },
+  { sit: 17, q: 82, text: "After the procedure, a diagnosis of adenocarcinoma of the stomach was confirmed. Mr. Pedro was then scheduled to undergo a Billroth II procedure. During preoperative teaching, the nurse is reinforcing information about the surgical procedure. Which of the following explanations is most accurate?", opts: ["The procedure will result in enlargement of the pyloric sphincter.","The procedure will result in anastomosis of the gastric stump to the jejunum.","The procedure will result in anastomosis of the gastric stump to the duodenum.","The procedure will result in the repositioning of the vagus nerve."], answer: 1 },
+  { sit: 17, q: 83, text: "Following the procedure, a nasogastric tube was left in place. The nurse should:", opts: ["Irrigate the tube with 30 mL of sterile water every hour, if needed.","Reposition the tube if it is not draining well.","Monitor the patient for nausea, vomiting, and abdominal distension.","Turn the machine to high suction if the drainage is sluggish on low suction."], answer: 2 },
+  { sit: 17, q: 84, text: "Dumping syndrome is one of the most common complications following a subtotal gastrectomy. What should the nurse NOT teach Mr. Pedro about how to avoid the dumping syndrome?", opts: ["Eat in a relaxing environment.","Reduce fluids with meals, but take them between meals.","Eat a diet with high-carbohydrate foods with each meal.","Obtain adequate amounts of protein and fat in each meal."], answer: 2 },
+  { sit: 17, q: 85, text: "One month following a subtotal gastrectomy for cancer, the nurse is evaluating the nursing goal related to nutrition. Which of the following indicates that the patient has attained the goal? Mr. Pedro has:", opts: ["Regained weight loss.","Resumed normal dietary intake of three meals a day.","Controlled nausea and vomiting through regular use of antiemetics.","Achieved optimal nutritional status through oral or parenteral feedings."], answer: 0 },
+  { sit: 18, sitText: "Situation 18. Christian Espinosa, a 47-year-old male patient with a history of chronic alcohol use and cigarette use, is admitted with severe, sudden-onset epigastric pain radiating to his back. He reports nausea, vomiting, and worsening pain after eating.", q: 86, text: "Mr. Espinosa is admitted to the medical department with a working diagnosis of rule-out acute pancreatitis. Which laboratory values should the nurse monitor to confirm this diagnosis?", opts: ["Creatinine and BUN.","Troponin and CK-MB.","Serum amylase and lipase.","Serum bilirubin and calcium."], answer: 2 },
+  { sit: 18, q: 87, text: "Nurse Maxine was assigned to take care of Mr. Espinosa. Which health-care provider's admitting order should the nurse question?", opts: ["Bedrest with bathroom privileges.","Initiate IV therapy of D5W at 125 mL/hr.","Weigh the patient daily.","Low-fat, low-carbohydrate diet."], answer: 3 },
+  { sit: 18, q: 88, text: "Nurse Maxine is now formulating a nursing care plan for Mr. Espinosa. Which problem should be a priority for a patient diagnosed with acute pancreatitis?", opts: ["Risk for fluid volume deficit.","Alteration in comfort.","Imbalanced nutrition: less than body requirements.","Knowledge deficit."], answer: 0 },
+  { sit: 18, q: 89, text: "The following day while Nurse Maxine was taking his vital signs, the following results were found: BP 88/40 mmHg, HR 128 BPM, RR 28/min. Grey Turner's sign was also present. What actions should the nurse perform first?", opts: ["Assess the urine output.","Place an intravenous line.","Position on the left side.","Insert a nasogastric tube."], answer: 1 },
+  { sit: 18, q: 90, text: "Four days later, the patient has now stabilized as being scheduled for discharge. Nurse Maxine is about to provide discharge teaching. Which instruction should the nurse discuss with Mr. Espinosa?", opts: ["Instruct the patient to decrease alcohol intake.","Explain the need to avoid all stress.","Discuss the importance of stopping smoking.","Teach the patient how to take pancreatic enzymes."], answer: 2 },
+  { sit: 19, sitText: "Situation 19. Mhae Ann, a 25-year-old female patient, presents with sudden-onset periumbilical pain that has migrated to the right lower quadrant over the past 12 hours. On examination, she has tenderness at the McBurney's point, rebound tenderness, and a positive Obturator sign.", q: 91, text: "Nurse Chariemae is admitting Aling Marites to the emergency department. Mhae Ann complains of abdominal pain of 10 on a pain scale of 1 to 10. She is now being scheduled for surgery. Nurse Chariemae should:", opts: ["Contact the surgeon to request a prescription for a narcotic for the pain.","Maintain the patient in a recumbent position.","Place the patient on nothing-by-mouth (NPO) status.","Notify the physician of the pain."], answer: 2 },
+  { sit: 19, q: 92, text: "Nurse Chariemae is performing a focused assessment on a patient with suspected appendicitis. Right lower quadrant tenderness was noted upon palpating the patient's left lower quadrant. This sign is known as:", opts: ["McBurney's Sign","Rovsing's Sign","Murphy's Sign","Dunphy's Sign"], answer: 1 },
+  { sit: 19, q: 93, text: "A few minutes before the scheduled surgery, Mhae Ann develops fever, tachycardia, and hypotension. Based on these findings, the nurse should further assess the patient for which of the following complications?", opts: ["Deficient fluid volume.","Intestinal obstruction.","Bowel ischemia.","Peritonitis."], answer: 3 },
+  { sit: 19, q: 94, text: "The patient then begins to complain of increased abdominal pain. On assessment, the nurse notes that the abdomen is distended and bowel sounds are diminished. Which appropriate nursing intervention should Nurse Chariemae implement?", opts: ["Notify the physician.","Administer the prescribed pain medication.","Call and ask the operating room team to perform the surgery as soon as possible.","Reposition the patient and apply a heating pad on a warm setting to the patient's abdomen."], answer: 0 },
+  { sit: 19, q: 95, text: "A day after Mhae Ann's emergency appendectomy. A drain was inserted into the incisional site during surgery. Which action should Nurse Chariemae perform when providing wound care?", opts: ["Remove the dressing and leave the incision open to air.","Remove the drain if wound drainage is minimal.","Gently irrigate the drain to remove exudate.","Clean the area around the drain, moving away from the drain."], answer: 3 },
+  { sit: 20, sitText: "Situation 20. Lae Shokah, a 38-year-old female, presents with bright red blood during bowel movements, anal discomfort, and itching for the past two weeks. She reports chronic constipation and prolonged straining during defecation.", q: 96, text: "Ms. Lae reports to Nurse Joseph that she has been noticing the presence of fresh, bright blood in her stool. The nurse would document this finding as:", opts: ["Acholia","Melena","Hematochezia","Morena"], answer: 2 },
+  { sit: 20, q: 97, text: "Upon further assessment, a diagnosis of hemorrhoids was established. Which of the following factors in the patient's history would most likely be a primary cause of her hemorrhoids?", opts: ["Her age.","Three vaginal delivery pregnancies.","Her job is as a schoolteacher.","Varicosities in her legs."], answer: 1 },
+  { sit: 20, q: 98, text: "Nurse Joseph plans to teach Ms. Lae about ways to minimize discomfort associated with hemorrhoids. She should teach the patient to:", opts: ["Advise to wear silk undergarments","Suggest eating a low-roughage diet","Avoid straining during defecation","Use of a Sitz bath for 30 minutes"], answer: 2 },
+  { sit: 20, q: 99, text: "Ms. Lae was then scheduled to undergo a hemorrhoidectomy. Which position would be best for Ms. Lae in the early postoperative period after a hemorrhoidectomy?", opts: ["High Fowler's","Supine","Side-lying","Trendelenburg"], answer: 2 },
+  { sit: 20, q: 100, text: "After the surgery, Nurse Joseph instructs Ms. Lae not to use sitz baths until at least 12 hours postoperatively to avoid inducing which of the following complications?", opts: ["Hemorrhage.","Rectal spasm.","Urine retention.","Constipation."], answer: 0 }
+];
+
+var answered = 0;
+var correct = 0;
+var wrong = 0;
+var total = QUESTIONS.length;
+var wrongAnswers = [];
+var letters = ['A','B','C','D'];
+
+function buildQuiz() {
+  var container = document.getElementById('quiz-content');
+  container.innerHTML = '';
+  var lastSit = null;
+
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var q = QUESTIONS[i];
+
+    if (q.sit !== lastSit && q.sitText) {
+      var sitDiv = document.createElement('div');
+      sitDiv.className = 'situation-header';
+      sitDiv.innerHTML = '<div class="sit-tag">Situation ' + q.sit + '</div><p>' + q.sitText + '</p>';
+      container.appendChild(sitDiv);
+      lastSit = q.sit;
+    } else if (q.sit !== lastSit) {
+      lastSit = q.sit;
+    }
+
+    var card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'q-card-' + i;
+
+    var optsHtml = '';
+    for (var j = 0; j < q.opts.length; j++) {
+      optsHtml += '<button class="option-btn" onclick="selectOpt(' + i + ',' + j + ')"><span class="opt-letter">' + letters[j] + '</span><span class="opt-text">' + q.opts[j] + '</span></button>';
+    }
+
+    card.innerHTML = '<div class="q-number">Question ' + q.q + '</div><div class="q-text">' + q.text + '</div><div class="options" id="opts-' + i + '">' + optsHtml + '</div><div class="feedback" id="fb-' + i + '"></div>';
+    container.appendChild(card);
+  }
+
+  var banner = document.createElement('div');
+  banner.className = 'score-banner';
+  banner.id = 'score-banner';
+  banner.innerHTML = '<h2>Quiz Complete!</h2><div class="big-score" id="final-score">0/100</div><div class="score-breakdown"><div class="score-breakdown-item"><div class="sbi-val" id="sb-correct" style="color:#4ade9a">0</div><div class="sbi-label">Correct</div></div><div class="score-breakdown-item"><div class="sbi-val" id="sb-wrong" style="color:#f87171">0</div><div class="sbi-label">Wrong</div></div><div class="score-breakdown-item"><div class="sbi-val" id="sb-pct" style="color:#23b5b5">0%</div><div class="sbi-label">Score</div></div></div><p id="score-msg"></p><div class="banner-btns"><button class="restart-btn" onclick="restartQuiz()">Restart Quiz</button><button class="review-btn" onclick="openReview()">Review Wrong Answers</button></div>';
+  container.appendChild(banner);
+}
+
+function selectOpt(qIdx, optIdx) {
+  var q = QUESTIONS[qIdx];
+  var optsContainer = document.getElementById('opts-' + qIdx);
+  var btns = optsContainer.getElementsByClassName('option-btn');
+  var fb = document.getElementById('fb-' + qIdx);
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].disabled = true;
+  }
+
+  var isCorrect = (optIdx === q.answer);
+  answered++;
+
+  for (var i = 0; i < btns.length; i++) {
+    if (i === q.answer) {
+      btns[i].className = 'option-btn correct';
+    } else if (i === optIdx && !isCorrect) {
+      btns[i].className = 'option-btn wrong';
+    } else {
+      btns[i].className = 'option-btn dimmed';
+    }
+  }
+
+  if (isCorrect) {
+    correct++;
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = '<span class="feedback-icon">&#10003;</span> Correct! Well done.';
+  } else {
+    wrong++;
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = '<span class="feedback-icon">&#10007;</span> Incorrect. The correct answer is <strong>' + letters[q.answer] + '. ' + q.opts[q.answer] + '</strong>';
+    wrongAnswers.push({ qIdx: qIdx, chosen: optIdx });
+  }
+
+  updateStats();
+
+  if (answered === total) {
+    showFinalScore();
+  }
+}
+
+function showFinalScore() {
+  var banner = document.getElementById('score-banner');
+  var pct = Math.round((correct / total) * 100);
+  document.getElementById('final-score').textContent = correct + '/' + total;
+  document.getElementById('sb-correct').textContent = correct;
+  document.getElementById('sb-wrong').textContent = wrong;
+  document.getElementById('sb-pct').textContent = pct + '%';
+  var msg = pct >= 75 ? 'Passed! Excellent performance.' : pct >= 60 ? 'Almost there! Review the missed items.' : 'Keep studying! You can do this.';
+  document.getElementById('score-msg').textContent = 'Score: ' + pct + '% - ' + msg;
+  banner.className = 'score-banner show';
+  banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function openReview() {
+  var list = document.getElementById('review-list');
+  var countEl = document.getElementById('review-count');
+  countEl.textContent = '(' + wrongAnswers.length + ')';
+
+  if (wrongAnswers.length === 0) {
+    list.innerHTML = '<div class="modal-empty">Perfect score! No wrong answers to review.</div>';
+  } else {
+    var html = '';
+    for (var i = 0; i < wrongAnswers.length; i++) {
+      var w = wrongAnswers[i];
+      var q = QUESTIONS[w.qIdx];
+      html += '<div class="review-card"><div class="rc-num">Question ' + q.q + '</div><div class="rc-question">' + q.text + '</div><div class="rc-answers"><div class="rc-ans your-ans"><span class="rc-ans-badge">Your Answer</span><span class="rc-ans-text">' + letters[w.chosen] + '. ' + q.opts[w.chosen] + '</span></div><div class="rc-ans correct-ans"><span class="rc-ans-badge">Correct</span><span class="rc-ans-text">' + letters[q.answer] + '. ' + q.opts[q.answer] + '</span></div></div></div>';
+    }
+    list.innerHTML = html;
+  }
+  document.getElementById('reviewModal').className = 'modal-overlay show';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReview() {
+  document.getElementById('reviewModal').className = 'modal-overlay';
+  document.body.style.overflow = '';
+}
+
+function updateStats() {
+  document.getElementById('stat-answered').textContent = answered;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-remaining').textContent = total - answered;
+  document.getElementById('progress-fill').style.width = (Math.round((answered / total) * 100)) + '%';
+
+  var panel = document.getElementById('floatPanel');
+  if (answered > 0) {
+    panel.className = 'float-panel';
+  }
+  document.getElementById('fp-correct').textContent = correct;
+  document.getElementById('fp-wrong').textContent = wrong;
+  document.getElementById('fp-remaining').textContent = total - answered;
+  document.getElementById('fp-bar').style.width = (Math.round((answered / total) * 100)) + '%';
+  document.getElementById('fp-pct').textContent = answered + ' / ' + total + ' answered';
+}
+
+function restartQuiz() {
+  answered = 0;
+  correct = 0;
+  wrong = 0;
+  wrongAnswers = [];
+  document.getElementById('floatPanel').className = 'float-panel hidden';
+  updateStats();
+  buildQuiz();
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('reviewModal').onclick = function(e) {
+  if (e.target === this) { closeReview(); }
+};
+
+window.onscroll = function() {
+  var btn = document.getElementById('backTop');
+  if (window.scrollY > 400) {
+    btn.className = 'back-top visible';
+  } else {
+    btn.className = 'back-top';
+  }
+};
+
+buildQuiz();
+</script>
+</body>
+</html>
